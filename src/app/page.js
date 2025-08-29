@@ -1,103 +1,118 @@
-import Image from "next/image";
+// export default function Home() {
+//   return (
+//     <>
+//       <div class="bg-teal-50 h-17 sticky top-0 shadow-md shadow-(blue-900) pl-10 pr-10 content-center flex justify-between">
+//         <img
+//           src="https://cdn-icons-png.flaticon.com/512/8983/8983569.png"
+//           class="h-15 w-15"
+//         />
+//         <div class="pt-5 text-lg font-semibold capitalize">
+//           home about contacts
+//         </div>
+//       </div>
+//       <div class="bg-cyan-50 ></div>
+//         </div>h-inherit flex flex-wrap gap-10 justify-evenly pt-10 pb-50">
 
-export default function Home() {
+//         <div class="h-60 w-110 bg-blue-50 rounded-md outline flex content-center pl-2 flex-row justify-around">
+//           <div class="rounded-full bg-cyan-900 w-55 h-55"></div><div class="h-10 w-40 bg-cyan-300 rounded-xl mt-10"></div>
+//         </div>
+//         <div class="h-60 w-110 bg-blue-50 rounded-md outline content-center pl-2">
+//           <div class="rounded-full bg-cyan-900 w-55 h-55"></div>
+//         </div>
+//         <div class="h-60 w-110 bg-blue-50 rounded-md outline content-center pl-2">
+//           <div class="rounded-full bg-cyan-900 w-55 h-55"
+//         <div class="h-60 w-110 bg-blue-50 rounded-md outline content-center pl-2">
+//           <div class="rounded-full bg-cyan-900 w-55 h-55"></div>
+//         </div>
+//       </div>
+//       </div>
+//     </>
+//   );
+
+// }
+
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { CardProduct } from "@/components/Cards";
+import { Header } from "@/components/Headers";
+import { SearchInput } from "@/components/SearchSearch";
+import { Menu } from "@/components/menu";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+
+export default function App (){
+  const [products, setProducts] = useState([]);
+  let [SearchQuery, SetSearchQuery] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      setLoading(true);
+      try {
+        const res = await fetch(
+          `https://dummyjson.com/products/search?q=${SearchQuery}`
+        );
+        const data = await res.json();
+        setProducts(data.products);
+      } catch (error) {
+        console.error("Failed to fetch products:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, [SearchQuery]);
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.js
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+      <Header SearchQuery={SearchQuery} SetSearchQuery={SetSearchQuery} />
+
+      <Menu />
+      {/* Product List */}
+
+      <main className="p-6 max-w-6xl mx-auto">
+        <div className="pt-5">
+        <div className="text-[30px] font-[900] text-gray-800 mb-4">
+          Featured products
         </div>
+        <h3 className="pb-5">Check out our most popular items that customers love</h3>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {products.map((product) => (
+            <CardProduct product={product} key={product.id} />
+          ))}
+        </div>
+
+        {/* Pagination */}
+        <Pagination>
+          <PaginationContent>
+            <PaginationItem>
+              <PaginationPrevious href="#" />
+            </PaginationItem>
+            <PaginationItem>
+              <PaginationLink href="">1</PaginationLink>
+            </PaginationItem>
+            <PaginationItem>
+              <PaginationEllipsis />
+            </PaginationItem>
+            <PaginationItem>
+              <PaginationNext href="#" />
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
     </div>
   );
 }
+
+
